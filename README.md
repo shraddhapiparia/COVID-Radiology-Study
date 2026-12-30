@@ -24,6 +24,44 @@ This repository contains code to:
 
 ---
 
+## Published results
+
+The published study analyzed 2,572 pediatric chest X-ray
+impressions using clinical NLP, Random Forest classification,
+and interpretable machine learning.
+
+| Published model | F1 score |
+|---|---:|
+| CXR impression features only | 0.77 |
+| CXR findings with additional clinical context | 0.79 |
+| Non-radiological clinical features | 0.55 |
+| Combined radiological and clinical features | 0.79 |
+| Random-label baseline | 0.49 |
+
+The best combined model achieved an AUROC of **0.85** and
+an accuracy of **80.64%**.
+
+![Published ROC curves](figures/roc_curves.png)
+
+### Clinical interpretation
+
+- Pneumonia and atelectasis were informative radiological predictors.
+- Small airways disease was negatively associated with predicted
+  COVID-19 status.
+- Catheter-related findings may reflect illness severity or
+  healthcare utilization rather than infection-specific biology.
+- Adding disease history provided limited incremental
+  predictive benefit.
+
+![Published SHAP feature importance](figures/feature_importance.png)
+
+These findings represent predictive associations, not causal
+effects. Results and figures are from the
+[2023 PLOS ONE publication](https://doi.org/10.1371/journal.pone.0281666),
+not the synthetic demonstration.
+
+---
+
 ## Reproducibility and data access
 
 The original clinical data are not included in this repository because they contain protected health information and cannot be publicly shared. The published study notes that individual data requests may be directed to the UCSD Office of Research Protections, subject to appropriate approval.
@@ -104,6 +142,8 @@ The full feature structure is controlled through configs/default.yaml.
 
 ## Methods overview
 
+![Published study design](figures/study_design.png)
+
 ### 1. Text preprocessing and radiology feature extraction
 
 Chest X-ray impression text is processed to identify radiology findings relevant to pediatric COVID-19 classification. The publication workflow includes clinical NLP and negation handling. The public demo uses a lightweight synthetic dataset to validate the pipeline structure.
@@ -154,6 +194,47 @@ The synthetic demo metrics should only be interpreted as a smoke test of the cod
 ### 5. Interpretability
 
 The publication workflow includes model interpretation using feature importance and SHAP-based analysis to identify radiology and clinical features associated with predicted COVID-19 status.
+
+---
+
+## Validation design and limitations
+
+### Modernized pipeline
+
+- Patient-grouped holdout using GroupKFold or GroupShuffleSplit.
+- Hyperparameter tuning on training data using grouped
+  cross-validation when groups are available.
+- Imputation and categorical encoding fitted within the
+  scikit-learn pipeline.
+- Fixed classification threshold of 0.5 in the default
+  configuration.
+- Regression tests verifying that repeated patient records
+  do not cross grouped holdout boundaries.
+- Variant-period labels excluded from the default predictive
+  feature sets.
+
+The default clinical configuration uses one outer grouped
+holdout and five-fold inner cross-validation for hyperparameter
+tuning. It is not a complete repeated or nested outer
+cross-validation study.
+
+### Limitations
+
+- The original clinical dataset is unavailable publicly because
+  of patient privacy restrictions.
+- The publication does not fully establish patient-grouped
+  validation. The modernized implementation adds this safeguard,
+  but published performance has not been re-estimated using it.
+- The synthetic demonstration verifies execution rather than
+  clinical predictive performance.
+- Retrospective, geographically restricted data may introduce
+  selection bias and limit external generalizability.
+- Variant-period assignments were inferred from testing dates,
+  not sequencing-confirmed.
+- Catheter-related features may capture healthcare utilization
+  and illness severity as potential confounders.
+- External validation and clinical deployment readiness have
+  not been established.
 
 ---
 

@@ -281,13 +281,13 @@ features:
       include: ["radiology_features"]
     2:
       name: "CXRi_plus_ROS_plus_demo"
-      include: ["radiology_features", "symptoms", "demographics", "variant"]
+      include: ["radiology_features", "symptoms", "demographics"]
     3:
       name: "except_CXRi"
-      include: ["symptoms", "demographics", "variant"]   # matches except_cxri table logic
+      include: ["symptoms", "demographics", "history"]   # matches except_cxri table logic
     4:
-      name: "ROS_demo_plus_history"
-      include: ["radiology_features", "symptoms", "demographics", "variant", "history"]
+      name: "CXRi_plus_ROS_demo_history"
+      include: ["radiology_features", "symptoms", "demographics", "history"]
     5:
       name: "baseline_CXRi_subset"
       include: ["radiology_features"]                    # baseline subset in notebook
@@ -331,7 +331,7 @@ model:
 evaluation:
   threshold:
     enabled: true
-    method: "f1_opt"  
+    method: "default_0.5"
 
 explainability:
   shap:
